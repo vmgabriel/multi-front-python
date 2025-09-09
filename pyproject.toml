@@ -1,0 +1,161 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "py-gui-everywhere"
+dynamic = ["version"]
+description = 'Integration py GUI GTK or QT'
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+keywords = []
+authors = [
+  { name = "Gabriel Vargas", email = "vmgabriel96@gmail.com" },
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Programming Language :: Python :: Implementation :: PyPy",
+]
+dependencies = [
+  "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0",
+  "pytest-cov",
+  "ruff",
+  "mypy",
+]
+qt = [
+  "PyQt6; platform_system != 'Darwin'",
+  "PyQt6-Qt6; platform_system == 'Darwin'",
+  # Alternativa: "PySide6" (licencia más permisiva)
+]
+gtk = [
+  "PyGObject",  # Requiere GTK+ instalado en el sistema
+]
+web = [
+  "Flask>=2.3.0",
+]
+gui = ["PyQt6", "PyGObject"]  # Instala ambos (opcional)
+
+[project.scripts]
+py-gui-demo = "py_gui_everywhere.demo:main"
+
+[project.urls]
+Documentation = "https://github.com/Gabriel Vargas/py-gui-everywhere#readme"
+Issues = "https://github.com/Gabriel Vargas/py-gui-everywhere/issues"
+Source = "https://github.com/Gabriel Vargas/py-gui-everywhere"
+
+
+[tool.hatch]
+package-release = false
+
+[tool.hatch.version]
+path = "src/py_gui_everywhere/__about__.py"
+
+
+[tool.hatch.envs.default]
+installer = "uv"
+
+[tool.hatch.envs.default.scripts]
+test = "pytest {args:tests}"
+cov = "pytest --cov=py_gui_everywhere --cov-report=term-missing {args:tests}"
+lint = "ruff check ."
+type-check = "mypy src tests"
+dev = "pip install --break-system-packages -e ."
+
+[tool.hatch.envs.types]
+extra-dependencies = [
+  "mypy>=1.0.0",
+]
+[tool.hatch.envs.types.scripts]
+check = "mypy --install-types --non-interactive {args:src/py_gui_everywhere tests}"
+
+[tool.hatch.envs.test]
+dependencies = [
+  "pytest",
+  "pytest-cov",
+]
+installer = "uv"
+
+[tool.hatch.envs.test.scripts]
+test = "pytest {args:tests}"
+cov = "pytest --cov=py_gui_everywhere --cov-report=term-missing {args:tests}"
+
+[tool.coverage.run]
+source_pkgs = ["py_gui_everywhere", "tests"]
+branch = true
+parallel = true
+omit = [
+  "src/py_gui_everywhere/__about__.py",
+]
+
+[tool.hatch.envs.lint]
+dependencies = [
+  "ruff",
+  "mypy",
+]
+installer = "uv"
+
+[tool.hatch.envs.lint.scripts]
+lint = "ruff check ."
+type-check = "mypy src tests"
+fix = "ruff check . --fix"
+
+[tool.coverage.paths]
+py_gui_everywhere = ["src/py_gui_everywhere", "*/py-gui-everywhere/src/py_gui_everywhere"]
+tests = ["tests", "*/py-gui-everywhere/tests"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "no cov",
+  "if __name__ == .__main__.:",
+  "if TYPE_CHECKING:",
+]
+
+[tool.hatch.envs.qt]
+installer = "uv"
+dependencies = [
+  "PyQt6; platform_system != 'Darwin'",
+  "PyQt6-Qt6; platform_system == 'Darwin'",
+]
+
+[tool.hatch.envs.qt.scripts]
+run = "python -m py_gui_everywhere.demo"
+
+[tool.hatch.envs.gtk]
+installer = "uv"
+dependencies = [
+  "PyGObject",
+]
+
+[tool.hatch.envs.gtk.scripts]
+run = "python -m py_gui_everywhere.demo"
+
+[tool.hatch.envs.web]
+installer = "uv"
+dependencies = [
+  "Flask",
+]
+
+[tool.hatch.envs.web.scripts]
+run = "python -m py_gui_everywhere.demo"
+
+
+[tool.hatch.envs.dev]
+installer = "uv"
+extra-dependencies = [
+  "ruff",
+  "mypy",
+  "pytest",
+]
